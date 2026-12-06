@@ -8,9 +8,9 @@ const initialState = {
     { id: "math", name: "Mathematics" },
     { id: "bio", name: "Biology" },
   ],
-  filter: "all", // "all" | "done" | "todo"
-  search: "",
-  timer: { running: false, elapsed: 0 },
+  filter: "all", // "all" | "todo" | "done"
+  search: "", // PROBLEM: local UI state stored globally
+  timer: { running: false, elapsed: 0 }, // PROBLEM: elapsed is a ticking value
   sessions: [],
   theme: "light",
   user: null,
@@ -45,9 +45,10 @@ function appReducer(state, action) {
     case "START_TIMER":
       return {
         ...state,
-        timer: { running: true, elapsed: 0, startedAt: Date.now(), subjectId: action.subjectId }, // impure
+        // PROBLEM: Date.now() inside a reducer is impure
+        timer: { running: true, elapsed: 0, startedAt: Date.now(), subjectId: action.subjectId },
       }
-    case "TICK": // added by me: ticks every second
+    case "TICK": // PROBLEM: a global update every second
       return { ...state, timer: { ...state.timer, elapsed: state.timer.elapsed + 1 } }
     case "STOP_TIMER":
       return {
@@ -69,15 +70,17 @@ function appReducer(state, action) {
 export function AppProvider({ children }) {
   const [state, dispatch] = useReducer(appReducer, initialState, loadFromStorage)
 
+  // PROBLEM: the WHOLE state is saved on every change, even each timer tick
   useEffect(() => {
-    localStorage.setItem("twiga", JSON.stringify(state)) // runs on EVERY change, even each tick
+    localStorage.setItem("twiga", JSON.stringify(state))
   }, [state])
 
+  // PROBLEM: a side effect hidden inside the provider
   useEffect(() => {
     document.documentElement.classList.toggle("dark", state.theme === "dark")
   }, [state.theme])
 
-  // New object on every render: every consumer re-renders
+  // PROBLEM: a new object on every render, so every consumer re-renders
   return <AppContext.Provider value={{ state, dispatch }}>{children}</AppContext.Provider>
 }
 

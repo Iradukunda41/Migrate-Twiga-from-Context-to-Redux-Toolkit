@@ -14,16 +14,35 @@ export default function Stats() {
 
   const minutes = {}
   for (const s of state.sessions) {
-    if (s.startedAt >= weekStart) minutes[s.subjectId] = (minutes[s.subjectId] ?? 0) + (s.stoppedAt - s.startedAt) / 60000
+    if (s.startedAt >= weekStart) {
+      minutes[s.subjectId] = (minutes[s.subjectId] ?? 0) + (s.stoppedAt - s.startedAt) / 60000
+    }
   }
 
   return (
-    <section className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 text-sm dark:border-slate-700 dark:bg-slate-800">
-      <h2 className="text-lg font-semibold">This week</h2>
-      <p>Completed tasks: <strong>{completed}</strong></p>
-      {state.subjects.map((s) => (
-        <p key={s.id}>{s.name}: <strong>{(minutes[s.id] ?? 0).toFixed(1)} min</strong></p>
-      ))}
+    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <h2 className="text-lg font-bold">This week</h2>
+
+      <div className="rounded-xl bg-violet-50 p-4 text-center dark:bg-violet-500/10">
+        <p className="text-xs font-medium uppercase tracking-wide text-violet-600 dark:text-violet-300">
+          Completed tasks
+        </p>
+        <p className="text-3xl font-extrabold tabular-nums text-violet-700 dark:text-violet-200">
+          {completed}
+        </p>
+      </div>
+
+      <ul className="space-y-2 text-sm">
+        {state.subjects.map((s) => (
+          <li
+            key={s.id}
+            className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800"
+          >
+            <span>{s.name}</span>
+            <strong className="tabular-nums">{(minutes[s.id] ?? 0).toFixed(1)} min</strong>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
